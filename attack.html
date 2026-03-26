@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attack Details | AI SOC Intrusion Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="attack-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>AI SOC Intrusion Detector</h1>
+      <div class="system-tag">ATTACK ANALYSIS</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="attackAlertCard" class="card attack-alert-card">
+      <h2 class="attack-alert-title">🚨 THREAT DETECTED 🚨</h2>
+      <p class="attack-alert-subtitle">WARNING: MALICIOUS TRAFFIC DETECTED</p>
+    </section>
+
+    <section class="card attack-section">
+      <h3 class="panel-title">Attack Classification</h3>
+      <div class="attack-grid">
+        <div class="attack-item">
+          <span>Attack Type</span>
+          <strong id="attackType">Unknown</strong>
+        </div>
+        <div class="attack-item">
+          <span>Risk Level</span>
+          <strong id="riskLevel">HIGH</strong>
+        </div>
+        <div class="attack-item">
+          <span>Prediction Label</span>
+          <strong id="predictionLabel">attack</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card attack-section">
+      <h3 class="panel-title">Input Summary</h3>
+      <div class="table-wrap">
+        <table class="attack-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="inputSummaryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card attack-section">
+      <h3 class="panel-title">Analysis Description</h3>
+      <p class="analysis-text">
+        The traffic pattern shows abnormal behavior such as high connection rates, unusual
+        service usage, or suspicious flag states, indicating a potential intrusion attempt.
+      </p>
+    </section>
+
+    <section class="card attack-section">
+      <h3 class="panel-title">Recommended Actions</h3>
+      <ul class="action-list">
+        <li>Block suspicious IP</li>
+        <li>Monitor network activity</li>
+        <li>Alert security team</li>
+        <li>Log incident</li>
+      </ul>
+
+      <div class="attack-nav-buttons">
+        <a href="result.html" class="back-btn">Back to Result</a>
+        <a href="index.html" class="back-btn">Back to Home</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const prediction = (localStorage.getItem("ids_prediction") || "").toLowerCase().trim();
+    const payloadRaw = localStorage.getItem("ids_input_payload");
+    const summaryBody = document.getElementById("inputSummaryBody");
+    const attackTypeEl = document.getElementById("attackType");
+    const riskLevelEl = document.getElementById("riskLevel");
+    const predictionLabelEl = document.getElementById("predictionLabel");
+
+    let payload = {};
+    try {
+      payload = payloadRaw ? JSON.parse(payloadRaw) : {};
+    } catch (e) {
+      payload = {};
+    }
+
+    function inferAttackType(data) {
+      const service = String(data.service || "").toLowerCase();
+      const flag = String(data.flag || "").toUpperCase();
+      const serrorRate = Number(data.serror_rate || 0);
+      const sameSrvRate = Number(data.same_srv_rate || 0);
+      const hot = Number(data.hot || 0);
+      const failedLogins = Number(data.num_failed_logins || 0);
+
+      if (serrorRate > 0.8 && sameSrvRate > 0.8 && (flag === "S0" || flag === "REJ")) {
+        return "DoS";
+      }
+      if (service === "private" || service === "ecr_i" || service === "eco_i") {
+        return "Probe";
+      }
+      if (failedLogins > 0 || hot > 0) {
+        return "R2L";
+      }
+      return "U2R";
+    }
+
+    if (prediction !== "attack") {
+      document.querySelector(".attack-alert-title").textContent = "No attack data found";
+      document.querySelector(".attack-alert-subtitle").textContent =
+        "Return to analysis and run an attack prediction to view details.";
+    }
+
+    const attackType = inferAttackType(payload);
+    const riskLevel = attackType === "DoS" ? "CRITICAL" : "HIGH";
+
+    attackTypeEl.textContent = attackType;
+    riskLevelEl.textContent = riskLevel;
+    predictionLabelEl.textContent = prediction || "unknown";
+
+    Object.entries(payload).forEach(([key, value]) => {
+      const row = document.createElement("tr");
+      const featureCell = document.createElement("td");
+      const valueCell = document.createElement("td");
+      featureCell.textContent = key;
+      valueCell.textContent = String(value);
+      row.appendChild(featureCell);
+      row.appendChild(valueCell);
+      summaryBody.appendChild(row);
+    });
+  </script>
+</body>
+</html>

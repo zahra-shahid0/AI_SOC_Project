@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detection Result | AI SOC Intrusion Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>AI SOC Intrusion Detector</h1>
+      <div class="system-tag">RESULT CONSOLE</div>
+    </div>
+  </header>
+
+  <main class="page result-page">
+    <section id="resultCard" class="card result-card hidden">
+      <p id="resultStateTag" class="result-state-tag">Analysis Complete</p>
+      <h2 id="resultHeadline" class="result-headline"></h2>
+      <p id="resultSubtext" class="result-subtext"></p>
+      <p id="resultTimestamp" class="result-timestamp"></p>
+      <a id="attackDetailsBtn" href="attack.html" class="back-btn hidden">View Attack Details</a>
+      <a href="index.html" class="back-btn">Back to Analysis</a>
+    </section>
+  </main>
+
+  <script>
+    const prediction = (localStorage.getItem("ids_prediction") || "").toLowerCase().trim();
+    const errorMessage = localStorage.getItem("ids_prediction_error");
+    const timestamp = localStorage.getItem("ids_prediction_time");
+
+    const resultCard = document.getElementById("resultCard");
+    const resultStateTag = document.getElementById("resultStateTag");
+    const resultHeadline = document.getElementById("resultHeadline");
+    const resultSubtext = document.getElementById("resultSubtext");
+    const resultTimestamp = document.getElementById("resultTimestamp");
+    const attackDetailsBtn = document.getElementById("attackDetailsBtn");
+
+    function formatTimestamp(isoValue) {
+      if (!isoValue) return "";
+      const date = new Date(isoValue);
+      if (Number.isNaN(date.getTime())) return "";
+      return `Analyzed at: ${date.toLocaleString()}`;
+    }
+
+    if (errorMessage) {
+      document.body.classList.add("result-attack");
+      resultStateTag.textContent = "Execution Error";
+      resultHeadline.textContent = "🚨 THREAT DETECTED 🚨";
+      resultSubtext.textContent = `WARNING: MALICIOUS TRAFFIC DETECTED | ${errorMessage}`;
+      localStorage.removeItem("ids_prediction_error");
+    } else if (prediction === "normal") {
+      document.body.classList.add("result-safe");
+      resultStateTag.textContent = "Secure Status";
+      resultHeadline.textContent = "✅ SYSTEM SECURE";
+      resultSubtext.textContent = "No malicious pattern detected in submitted traffic.";
+    } else if (prediction) {
+      document.body.classList.add("result-attack");
+      resultStateTag.textContent = "Critical Alert";
+      resultHeadline.textContent = "🚨 THREAT DETECTED 🚨";
+      resultSubtext.textContent = "WARNING: MALICIOUS TRAFFIC DETECTED";
+      attackDetailsBtn.classList.remove("hidden");
+    } else {
+      document.body.classList.add("result-neutral");
+      resultStateTag.textContent = "No Result";
+      resultHeadline.textContent = "No prediction available";
+      resultSubtext.textContent = "Submit traffic analysis from the main page.";
+    }
+
+    resultTimestamp.textContent = formatTimestamp(timestamp);
+    resultCard.classList.remove("hidden");
+    requestAnimationFrame(() => resultCard.classList.add("result-card-visible"));
+  </script>
+</body>
+</html>

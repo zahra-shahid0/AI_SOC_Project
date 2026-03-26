@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI SOC Intrusion Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 id="mainTitle" data-text="AI SOC Intrusion Detector">AI SOC Intrusion Detector</h1>
+      <div class="system-tag">SOC MONITORING NODE</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="subtitle">
+       Network traffic analysis powered by machine learning for intelligent
+      intrusion classification.
+    </p>
+
+    <section class="dashboard-grid">
+      <article class="card panel">
+        <h2 class="panel-title">Traffic Input Panel</h2>
+        <form id="predictForm" class="form-grid">
+          <div id="dynamicFields" class="fields-grid"></div>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn">Analyze Traffic</button>
+          </div>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
